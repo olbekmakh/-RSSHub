@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS feeds (
+    id SERIAL PRIMARY KEY,
+    url TEXT UNIQUE NOT NULL,
+    title TEXT DEFAULT '',
+    last_update TIMESTAMP DEFAULT NOW()
+);

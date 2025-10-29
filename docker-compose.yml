@@ -1,15 +1,33 @@
-version: "3.9"
+version: '3.8'
 
 services:
-  postgres:
+  db:
     image: postgres:15
     container_name: rsshub-db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: changeme
+      POSTGRES_PASSWORD: postgres
       POSTGRES_DB: rsshub
     ports:
       - "5432:5432"
     volumes:
-      - ./migrations:/docker-entrypoint-initdb.d
-    restart: always
+      - pgdata:/var/lib/postgresql/data
+
+  rsshub:
+    build: .
+    container_name: rsshub-app
+    depends_on:
+      - db
+    command: ["./rsshub"]
+    volumes:
+      - .:/app
+    working_dir: /app
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: rsshub
+
+volumes:
+  pgdata:
