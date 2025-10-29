@@ -1,33 +1,38 @@
-version: '3.8'
+version: "3.9"
 
 services:
   db:
-    image: postgres:15
-    container_name: rsshub-db
+    image: postgres:16-alpine
+    container_name: rsshub_db
+    restart: always
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: rsshub
+      POSTGRES_PASSWORD: rsshub
       POSTGRES_DB: rsshub
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
 
   rsshub:
     build: .
-    container_name: rsshub-app
+    container_name: rsshub_app
     depends_on:
       - db
-    command: ["./rsshub"]
-    volumes:
-      - .:/app
-    working_dir: /app
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      DB_USER: postgres
-      DB_PASSWORD: postgres
+      DB_USER: rsshub
+      DB_PASSWORD: rsshub
       DB_NAME: rsshub
+      FETCH_INTERVAL: 1m
+      WORKERS: 5
+    volumes:
+      - .:/app
+    stdin_open: true
+    tty: true
+    # Пример запуска CLI:
+    command: ["./rsshub", "fetch"]
 
 volumes:
-  pgdata:
+  postgres_data:
