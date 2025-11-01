@@ -1,22 +1,20 @@
 .PHONY: build run fmt test docker-up docker-down clean help
 
-# Переменные
 BINARY_NAME=rsshub
 GO=go
 GOFUMPT=gofumpt
 
-# Цвета для вывода
 COLOR_RESET=\033[0m
 COLOR_BOLD=\033[1m
 COLOR_GREEN=\033[32m
 
-help: ## Показать эту справку
+help:
 	@echo "$(COLOR_BOLD)Available commands:$(COLOR_RESET)"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(COLOR_GREEN)%-15s$(COLOR_RESET) %s\n", $$1, $$2}'
 
 build: ## Собрать приложение
 	@echo "$(COLOR_BOLD)Building $(BINARY_NAME)...$(COLOR_RESET)"
-	$(GO) build -o $(BINARY_NAME) .
+	$(GO) build -o $(BINARY_NAME) ./cmd/rsshub
 	@echo "$(COLOR_GREEN)Build complete!$(COLOR_RESET)"
 
 run: build ## Собрать и запустить приложение
@@ -33,7 +31,7 @@ fmt-check: ## Проверить форматирование
 
 race: ## Проверить на data races
 	@echo "$(COLOR_BOLD)Checking for data races...$(COLOR_RESET)"
-	$(GO) run -race main.go --help
+	$(GO) run -race ./cmd/rsshub --help
 	@echo "$(COLOR_GREEN)No data races detected!$(COLOR_RESET)"
 
 test: ## Запустить тесты

@@ -1,38 +1,44 @@
-version: "3.9"
+version: '3.8'
 
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: rsshub_db
-    restart: always
+  postgres:
+    image: postgres:15-alpine
+    container_name: rsshub_postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: rsshub
-      POSTGRES_PASSWORD: rsshub
-      POSTGRES_DB: rsshub
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DBNAME:-rsshub}
     ports:
       - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   rsshub:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: rsshub_app
+    restart: unless-stopped
     depends_on:
-      - db
+      postgres:
+        condition: service_healthy
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: rsshub
-      DB_PASSWORD: rsshub
-      DB_NAME: rsshub
-      FETCH_INTERVAL: 1m
-      WORKERS: 5
-    volumes:
-      - .:/app
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DBNAME: ${POSTGRES_DBNAME:-rsshub}
+      CLI_APP_TIMER_INTERVAL: ${CLI_APP_TIMER_INTERVAL:-3m}
+      CLI_APP_WORKERS_COUNT: ${CLI_APP_WORKERS_COUNT:-3}
     stdin_open: true
     tty: true
-    # Пример запуска CLI:
-    command: ["./rsshub", "fetch"]
+    command: ["sh"]
 
 volumes:
   postgres_data:
