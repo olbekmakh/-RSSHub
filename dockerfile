@@ -1,6 +1,6 @@
-FROM golang:1.21-alpine AS builder
-
-WORKDIR /app
+# --- Stage 1: build ---
+FROM golang:1.23-alpine AS builder
+WORKDIR /build
 
 RUN apk add --no-cache git
 
@@ -9,18 +9,17 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o rsshub ./cmd/rsshub
+RUN go build -o rsshub main.go
 
+# --- Stage 2: runtime ---
 FROM alpine:latest
-
-WORKDIR /app
+WORKDIR /rsshub
 
 RUN apk --no-cache add ca-certificates
 
-COPY --from=builder /app/rsshub .
+COPY --from=builder /build/rsshub .
+COPY --from=builder /build/migrations ./migrations  
 
-RUN chmod +x /app/rsshub
+RUN chmod +x rsshub
 
-ENV PATH="/app:${PATH}"
-
-CMD ["sh"]
+CMD ["./rsshub", "fetch"]

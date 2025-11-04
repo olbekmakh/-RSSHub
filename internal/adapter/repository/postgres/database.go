@@ -10,7 +10,6 @@ import (
 	_ "github.com/lib/pq"
 )
 
-
 var migrationsFS embed.FS
 
 type Database struct {

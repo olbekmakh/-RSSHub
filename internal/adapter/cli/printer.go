@@ -7,8 +7,7 @@ import (
 )
 
 func PrintHelp() {
-	fmt.Println(`
-  Usage:
+	fmt.Println(` Usage:
     rsshub COMMAND [OPTIONS]
 
   Common Commands:
@@ -18,8 +17,7 @@ func PrintHelp() {
        list            list available RSS feeds
        delete          delete RSS feed
        articles        show latest articles
-       fetch           starts the background process that periodically fetches and processes RSS feeds using a worker pool
-`)
+       fetch           starts the background process that periodically fetches and processes RSS feeds using a worker pool`)
 }
 
 func PrintFeeds(feeds []*domain.Feed) {
@@ -28,7 +26,7 @@ func PrintFeeds(feeds []*domain.Feed) {
 		return
 	}
 
-	fmt.Println("\n# Available RSS Feeds\n")
+	fmt.Println(" Available RSS Feeds")
 	for i, feed := range feeds {
 		fmt.Printf("%d. Name: %s\n", i+1, feed.Name)
 		fmt.Printf("   URL: %s\n", feed.URL)

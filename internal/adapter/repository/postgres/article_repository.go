@@ -30,7 +30,6 @@ func (r *ArticleRepository) Create(ctx context.Context, article *domain.Article)
 		article.Description,
 		article.FeedID,
 	).Scan(&article.ID)
-
 	if err != nil {
 		return fmt.Errorf("failed to create article: %w", err)
 	}

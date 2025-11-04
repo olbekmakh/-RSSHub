@@ -23,6 +23,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: rsshub:latest       # ✅ вот эту строку добавь
     container_name: rsshub_app
     restart: unless-stopped
     depends_on:
@@ -36,9 +37,9 @@ services:
       POSTGRES_DBNAME: ${POSTGRES_DBNAME:-rsshub}
       CLI_APP_TIMER_INTERVAL: ${CLI_APP_TIMER_INTERVAL:-3m}
       CLI_APP_WORKERS_COUNT: ${CLI_APP_WORKERS_COUNT:-3}
-    stdin_open: true
-    tty: true
-    command: ["sh"]
+    volumes:
+      - ./migrations:/rsshub/migrations
+    command: ["./rsshub", "fetch"]
 
 volumes:
   postgres_data:
