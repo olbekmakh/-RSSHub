@@ -2,15 +2,14 @@ package postgres
 
 import (
 	"database/sql"
-	"embed"
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
 	_ "github.com/lib/pq"
 )
-
-var migrationsFS embed.FS
 
 type Database struct {
 	conn *sql.DB
@@ -38,21 +37,32 @@ func (db *Database) GetConnection() *sql.DB {
 }
 
 func (db *Database) RunMigrations() error {
-	entries, err := migrationsFS.ReadDir("migrations")
+	// Ищем папку migrations в корне проекта
+	migrationsDir := "migrations"
+	
+	// Если не существует, пробуем относительный путь
+	if _, err := os.Stat(migrationsDir); os.IsNotExist(err) {
+		migrationsDir = "./migrations"
+	}
+	
+	// Читаем все .up.sql файлы
+	files, err := os.ReadDir(migrationsDir)
 	if err != nil {
-		return fmt.Errorf("failed to read migrations: %w", err)
+		return fmt.Errorf("failed to read migrations directory: %w", err)
 	}
 
 	var upMigrations []string
-	for _, entry := range entries {
-		if strings.HasSuffix(entry.Name(), ".up.sql") {
-			upMigrations = append(upMigrations, entry.Name())
+	for _, file := range files {
+		if strings.HasSuffix(file.Name(), ".up.sql") {
+			upMigrations = append(upMigrations, file.Name())
 		}
 	}
 	sort.Strings(upMigrations)
 
+	// Применяем миграции
 	for _, migration := range upMigrations {
-		content, err := migrationsFS.ReadFile("migrations/" + migration)
+		migrationPath := filepath.Join(migrationsDir, migration)
+		content, err := os.ReadFile(migrationPath)
 		if err != nil {
 			return fmt.Errorf("failed to read migration %s: %w", migration, err)
 		}
