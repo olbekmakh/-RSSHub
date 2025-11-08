@@ -35,7 +35,7 @@ func Load() (*Config, error) {
 			DBName:   getEnv("POSTGRES_DBNAME", "rsshub"),
 		},
 		Aggregator: AggregatorConfig{
-			IntervalMinutes: parseInterval(getEnv("CLI_APP_TIMER_INTERVAL", "3m")),
+			IntervalMinutes: parseInterval(getEnv("CLI_APP_TIMER_INTERVAL", "1m")),
 			WorkersCount:    getEnvAsInt("CLI_APP_WORKERS_COUNT", 3),
 		},
 	}
